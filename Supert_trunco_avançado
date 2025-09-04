@@ -1,0 +1,166 @@
+#include <stdio.h>
+
+// Função auxiliar para exibir o menu com base na opção já escolhida
+void mostrarMenu(int ignorar) {
+    printf("\nEscolha um atributo para comparar:\n");
+    if (ignorar != 1) printf("1 - População\n");
+    if (ignorar != 2) printf("2 - Área\n");
+    if (ignorar != 3) printf("3 - PIB\n");
+    if (ignorar != 4) printf("4 - Pontos Turísticos\n");
+    if (ignorar != 5) printf("5 - Densidade Demográfica (menor vence)\n");
+    if (ignorar != 6) printf("6 - PIB per Capita\n");
+}
+
+int main() {
+    // Dados da Carta 1
+    char estado1, codigo1[4], nome_cidade1[50];
+    unsigned long int populacao1;
+    float area1, pib1;
+    int pontos_turisticos1;
+    float densidade1, pib_per_capita1;
+
+    // Dados da Carta 2
+    char estado2, codigo2[4], nome_cidade2[50];
+    unsigned long int populacao2;
+    float area2, pib2;
+    int pontos_turisticos2;
+    float densidade2, pib_per_capita2;
+
+    // Entrada de dados - Carta 1
+    printf("Carta 1:\n");
+    printf("Digite o Estado (letra de A a H): ");
+    scanf(" %c", &estado1);
+
+    printf("Digite o Código da Carta (ex: A01): ");
+    scanf("%3s", codigo1);
+    getchar(); // limpar buffer
+
+    printf("Digite o Nome da Cidade: ");
+    scanf(" %[^\n]", nome_cidade1);
+
+    printf("Digite a População: ");
+    scanf("%lu", &populacao1);
+
+    printf("Digite a Área (em km²): ");
+    scanf("%f", &area1);
+
+    printf("Digite o PIB (em bilhões de reais): ");
+    scanf("%f", &pib1);
+
+    printf("Digite o Número de Pontos Turísticos: ");
+    scanf("%d", &pontos_turisticos1);
+
+    // Cálculos da carta 1
+    densidade1 = populacao1 / area1;
+    pib_per_capita1 = (pib1 * 1e9) / populacao1;
+
+    // Entrada de dados - Carta 2
+    printf("\nCarta 2:\n");
+    printf("Digite o Estado (letra de A a H): ");
+    scanf(" %c", &estado2);
+
+    printf("Digite o Código da Carta (ex: B03): ");
+    scanf("%3s", codigo2);
+    getchar(); // limpar buffer
+
+    printf("Digite o Nome da Cidade: ");
+    scanf(" %[^\n]", nome_cidade2);
+
+    printf("Digite a População: ");
+    scanf("%lu", &populacao2);
+
+    printf("Digite a Área (em km²): ");
+    scanf("%f", &area2);
+
+    printf("Digite o PIB (em bilhões de reais): ");
+    scanf("%f", &pib2);
+
+    printf("Digite o Número de Pontos Turísticos: ");
+    scanf("%d", &pontos_turisticos2);
+
+    // Cálculos da carta 2
+    densidade2 = populacao2 / area2;
+    pib_per_capita2 = (pib2 * 1e9) / populacao2;
+
+    // Escolha dos dois atributos
+    int atributo1 = 0, atributo2 = 0;
+
+    mostrarMenu(0);
+    printf("Escolha o PRIMEIRO atributo: ");
+    scanf("%d", &atributo1);
+
+    if (atributo1 < 1 || atributo1 > 6) {
+        printf("Atributo inválido.\n");
+        return 1;
+    }
+
+    mostrarMenu(atributo1);
+    printf("Escolha o SEGUNDO atributo (diferente do primeiro): ");
+    scanf("%d", &atributo2);
+
+    if (atributo2 < 1 || atributo2 > 6 || atributo2 == atributo1) {
+        printf("Atributo inválido ou repetido.\n");
+        return 1;
+    }
+
+    // Comparação de atributos
+    float valor1_a = 0, valor1_b = 0;
+    float valor2_a = 0, valor2_b = 0;
+
+    // Função auxiliar para obter valor com base no atributo
+    float obterValor(int attr, unsigned long int pop, float area, float pib, int pt, float dens, float ppc) {
+        switch (attr) {
+            case 1: return (float)pop;
+            case 2: return area;
+            case 3: return pib;
+            case 4: return (float)pt;
+            case 5: return dens;
+            case 6: return ppc;
+            default: return 0;
+        }
+    }
+
+    // Obter os valores dos dois atributos para ambas as cartas
+    valor1_a = obterValor(atributo1, populacao1, area1, pib1, pontos_turisticos1, densidade1, pib_per_capita1);
+    valor1_b = obterValor(atributo2, populacao1, area1, pib1, pontos_turisticos1, densidade1, pib_per_capita1);
+
+    valor2_a = obterValor(atributo1, populacao2, area2, pib2, pontos_turisticos2, densidade2, pib_per_capita2);
+    valor2_b = obterValor(atributo2, populacao2, area2, pib2, pontos_turisticos2, densidade2, pib_per_capita2);
+
+    // Mostrar nomes e atributos
+    printf("\nComparação entre %s e %s\n", nome_cidade1, nome_cidade2);
+    printf("Atributo %d: %.2f vs %.2f\n", atributo1, valor1_a, valor2_a);
+    printf("Atributo %d: %.2f vs %.2f\n", atributo2, valor1_b, valor2_b);
+
+    // Lógica de comparação para cada atributo
+    int pontos1 = 0, pontos2 = 0;
+
+    if (atributo1 == 5) {
+        (valor1_a < valor2_a) ? pontos1++ : (valor2_a < valor1_a) ? pontos2++ : 0;
+    } else {
+        (valor1_a > valor2_a) ? pontos1++ : (valor2_a > valor1_a) ? pontos2++ : 0;
+    }
+
+    if (atributo2 == 5) {
+        (valor1_b < valor2_b) ? pontos1++ : (valor2_b < valor1_b) ? pontos2++ : 0;
+    } else {
+        (valor1_b > valor2_b) ? pontos1++ : (valor2_b > valor1_b) ? pontos2++ : 0;
+    }
+
+    // Soma dos valores
+    float soma1 = valor1_a + valor1_b;
+    float soma2 = valor2_a + valor2_b;
+
+    printf("\nSoma dos atributos:\n");
+    printf("%s: %.2f\n", nome_cidade1, soma1);
+    printf("%s: %.2f\n", nome_cidade2, soma2);
+
+    if (soma1 > soma2)
+        printf("\nResultado Final: %s venceu!\n", nome_cidade1);
+    else if (soma2 > soma1)
+        printf("\nResultado Final: %s venceu!\n", nome_cidade2);
+    else
+        printf("\nResultado Final: Empate!\n");
+
+    return 0;
+}
